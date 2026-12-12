@@ -82,6 +82,20 @@ def validate_tip(text: str) -> str:
         raise ValueError("tip is not clean UTF-8 text")
     if "\ufffd" in text:
         raise ValueError("tip must not contain replacement characters")
+    # Revision after a clean-room re-read of the brief: a loading screen
+    # renders in a plain game font, so the tip must stay inside printable
+    # ASCII (apostrophes included), carry no markdown or markup that a
+    # renderer could reinterpret, and every word must contain at least
+    # one letter so no stray punctuation token can pad the word count.
+    if any(not 0x20 <= ord(ch) <= 0x7E for ch in text):
+        raise ValueError("tip must be printable ASCII for the game font")
+    if any(ch in text for ch in ("*", "_", "`", "<", ">", "[", "]", "{", "}")):
+        raise ValueError("tip must not contain markup characters")
+    if text.count("'") % 2 == 1 and "n't" not in text and "'s " not in text:
+        raise ValueError("tip has an unbalanced apostrophe")
+    for word in words:
+        if not any(ch.isalpha() for ch in word):
+            raise ValueError(f"word {word!r} contains no letter")
     return text
 
 
