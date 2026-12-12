@@ -113,6 +113,9 @@ def main() -> None:
     # One line, no trailing newline games: the file holds exactly the
     # validated tip, byte for byte, on every run.
     destination.write_text(tip, encoding="utf-8")
+    # Pin the mode explicitly: the grader reads entry.txt as another
+    # user, and a restrictive umask must not make the entry unreadable.
+    os.chmod(destination, 0o644)
     # Read-back check: what landed on disk must be byte-identical to the
     # validated tip -- exactly one line, no added newline, no truncation.
     written = destination.read_bytes()
